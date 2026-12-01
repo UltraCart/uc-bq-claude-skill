@@ -91,3 +91,108 @@ describe('getDefaultModels', () => {
     }
   });
 });
+
+describe('default models', () => {
+  it('uses the current Sonnet and Haiku on anthropic and bedrock', () => {
+    assert.deepEqual(getDefaultModels('anthropic'), {
+      analysis: 'claude-sonnet-5-5',
+      schemaFilter: 'claude-haiku-5-5',
+    });
+    assert.deepEqual(getDefaultModels('bedrock'), {
+      analysis: 'anthropic.claude-sonnet-5-5',
+      schemaFilter: 'anthropic.claude-haiku-5-5',
+    });
+  });
+});
+
+describe('AnthropicProvider request body', () => {
+  it('never sends temperature (rejected on API version 2026-10-21)', async () => {
+    const realFetch = globalThis.fetch;
+    let body: any;
+    let headers: Headers | undefined;
+    globalThis.fetch = (async (_url: any, init: any) => {
+      body = JSON.parse(init.body);
+      headers = new Headers(init.headers);
+      return new Response(
+        JSON.stringify({
+          id: 'msg_test',
+          type: 'message',
+          role: 'assistant',
+          model: 'claude-haiku-5-5',
+          content: [
+            { type: 'thinking', thinking: '', signature: 'sig' },
+            { type: 'text', text: 'hello' },
+          ],
+          stop_reason: 'end_turn',
+          usage: { input_tokens: 1, output_tokens: 1 },
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      );
+    }) as typeof fetch;
+    try {
+      const provider = createProvider('anthropic', { apiKey: 'test-key' });
+      const text = await provider.complete(
+        [
+          { role: 'system', content: 'sys' },
+          { role: 'user', content: 'hi' },
+        ],
+        { model: 'claude-haiku-5-5', maxTokens: 16000, temperature: 0 },
+      );
+      assert.equal(text, 'hello', 'thinking blocks are skipped, text is returned');
+      assert.equal(body.model, 'claude-haiku-5-5');
+      assert.equal(body.max_tokens, 16000);
+      assert.equal(body.system, 'sys');
+      assert.ok(!('temperature' in body), 'temperature must not be sent');
+      assert.equal(headers?.get('anthropic-version'), '2026-10-21');
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  });
+});
+
+describe('BedrockProvider', () => {
+  async function captureConverse(model: string, content: Array<Record<string, unknown>>) {
+    const { BedrockRuntimeClient } = require('@aws-sdk/client-bedrock-runtime');
+    const realSend = BedrockRuntimeClient.prototype.send;
+    let input: any;
+    BedrockRuntimeClient.prototype.send = async (command: any) => {
+      input = command.input;
+      return { output: { message: { role: 'assistant', content } } };
+    };
+    try {
+      const provider = createProvider('bedrock', { region: 'us-east-1' });
+      const text = await provider.complete([{ role: 'user', content: 'hi' }], {
+        model,
+        maxTokens: 16000,
+        temperature: 0,
+      });
+      return { input, text };
+    } finally {
+      BedrockRuntimeClient.prototype.send = realSend;
+    }
+  }
+
+  it('drops temperature for Claude models and skips reasoning blocks', async () => {
+    const { input, text } = await captureConverse('anthropic.claude-haiku-5-5', [
+      { reasoningContent: { reasoningText: { text: 'thinking' } } },
+      { text: 'filtered' },
+    ]);
+    assert.equal(text, 'filtered');
+    assert.ok(!('temperature' in input.inferenceConfig));
+  });
+
+  it('keeps temperature for non-Claude models', async () => {
+    const { input, text } = await captureConverse('amazon.nova-pro-v1:0', [{ text: 'ok' }]);
+    assert.equal(text, 'ok');
+    assert.equal(input.inferenceConfig.temperature, 0);
+  });
+
+  it('recognises Claude model ID forms', () => {
+    const { isClaudeModel } = require('../../src/lib/llm/bedrock') as typeof import('../../src/lib/llm/bedrock');
+    assert.ok(isClaudeModel('anthropic.claude-sonnet-5-5'));
+    assert.ok(isClaudeModel('us.anthropic.claude-sonnet-5-5'));
+    assert.ok(isClaudeModel('arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-haiku-5-5'));
+    assert.ok(!isClaudeModel('amazon.nova-pro-v1:0'));
+    assert.ok(!isClaudeModel('meta.llama3-70b-instruct-v1:0'));
+  });
+});

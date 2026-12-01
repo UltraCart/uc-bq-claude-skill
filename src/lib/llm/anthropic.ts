@@ -59,9 +59,9 @@ export class AnthropicProvider implements LlmProvider {
       messages: anthropicMessages,
     };
 
-    if (options.temperature !== undefined) {
-      params.temperature = options.temperature;
-    }
+    // options.temperature is intentionally not forwarded. SDK 1.x sends API version
+    // 2026-10-21, which rejects temperature/top_p/top_k on every model, and Claude 4.7+
+    // models only accept the default sampling values anyway.
 
     if (systemParts.length > 0) {
       params.system = systemParts.join('\n\n');

@@ -65,7 +65,11 @@ export class BedrockProvider implements LlmProvider {
       messages: converseMessages,
       inferenceConfig: {
         maxTokens: options.maxTokens,
-        ...(options.temperature !== undefined ? { temperature: options.temperature } : {}),
+        // Current Claude models (Sonnet 5.5, Haiku 5.5, ...) reject non-default sampling
+        // values, so only forward temperature to non-Claude Bedrock models.
+        ...(options.temperature !== undefined && !isClaudeModel(options.model)
+          ? { temperature: options.temperature }
+          : {}),
       },
     };
 
@@ -76,6 +80,21 @@ export class BedrockProvider implements LlmProvider {
     const command = new ConverseCommand(input);
     const response = await client.send(command);
 
-    return response.output?.message?.content?.[0]?.text ?? '';
+    // Claude models with thinking on can return a reasoningContent block first, so
+    // collect every text block rather than reading content[0].
+    const content = (response.output?.message?.content ?? []) as Array<{ text?: string }>;
+    return content
+      .filter((block) => typeof block.text === 'string')
+      .map((block) => block.text!)
+      .join('');
   }
+}
+
+/**
+ * True for Anthropic models on Bedrock: plain IDs (`anthropic.claude-...`),
+ * cross-region inference profiles (`us.anthropic.claude-...`) and ARNs that
+ * embed either form.
+ */
+export function isClaudeModel(modelId: string): boolean {
+  return /(^|[./:])anthropic\.claude/.test(modelId);
 }

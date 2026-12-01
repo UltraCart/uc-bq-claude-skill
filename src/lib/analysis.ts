@@ -58,7 +58,7 @@ export async function generateAnalysis(options: AnalysisOptions): Promise<string
 
   const analysisText = await options.provider.complete(messages, {
     model: options.model,
-    maxTokens: 4096,
+    maxTokens: 16000,
   });
 
   // Write to output file

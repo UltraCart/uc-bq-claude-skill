@@ -203,8 +203,8 @@ Or create the config manually:
   "llm": {
     "provider": "anthropic",
     "api_key_env": "ANTHROPIC_API_KEY",
-    "analysis_model": "claude-sonnet-4-5-20250929",
-    "schema_filter_model": "claude-haiku-4-5-20251001"
+    "analysis_model": "claude-sonnet-5-5",
+    "schema_filter_model": "claude-haiku-5-5"
   }
 }
 ```
@@ -537,10 +537,10 @@ The CLI supports 5 LLM providers for analysis generation (`uc-bq run` with API k
 
 | Provider | SDK | API Key Env | Analysis Model | Filter Model |
 |----------|-----|-------------|----------------|-------------|
-| `anthropic` (default) | `@anthropic-ai/sdk` | `ANTHROPIC_API_KEY` | `claude-sonnet-4-5-20250929` | `claude-haiku-4-5-20251001` |
+| `anthropic` (default) | `@anthropic-ai/sdk` | `ANTHROPIC_API_KEY` | `claude-sonnet-5-5` | `claude-haiku-5-5` |
 | `openai` | `openai` | `OPENAI_API_KEY` | `gpt-4o` | `gpt-4o-mini` |
 | `grok` | `openai` | `XAI_API_KEY` | `grok-2` | `grok-2` |
-| `bedrock` | `@aws-sdk/client-bedrock-runtime` | AWS credential chain | `anthropic.claude-sonnet-4-5-20250929-v1:0` | `anthropic.claude-haiku-4-5-20251001-v1:0` |
+| `bedrock` | `@aws-sdk/client-bedrock-runtime` | AWS credential chain | `anthropic.claude-sonnet-5-5` | `anthropic.claude-haiku-5-5` |
 | `gemini` | `@google/generative-ai` | `GOOGLE_API_KEY` | `gemini-2.0-flash` | `gemini-2.0-flash-lite` |
 
 ### Configuration
