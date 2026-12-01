@@ -1,7 +1,7 @@
 const MODEL_DEFAULTS: Record<string, { analysis: string; schemaFilter: string }> = {
   anthropic: {
-    analysis: 'claude-sonnet-4-5-20250929',
-    schemaFilter: 'claude-haiku-4-5-20251001',
+    analysis: 'claude-sonnet-5-5',
+    schemaFilter: 'claude-haiku-5-5',
   },
   openai: {
     analysis: 'gpt-4o',
@@ -12,8 +12,8 @@ const MODEL_DEFAULTS: Record<string, { analysis: string; schemaFilter: string }>
     schemaFilter: 'grok-2',
   },
   bedrock: {
-    analysis: 'anthropic.claude-sonnet-4-5-20250929-v1:0',
-    schemaFilter: 'anthropic.claude-haiku-4-5-20251001-v1:0',
+    analysis: 'anthropic.claude-sonnet-5-5',
+    schemaFilter: 'anthropic.claude-haiku-5-5',
   },
   gemini: {
     analysis: 'gemini-2.0-flash',

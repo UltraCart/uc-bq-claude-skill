@@ -308,7 +308,7 @@ Add the API key for your configured LLM provider and optionally specify the mode
           SLACK_BOT_TOKEN: ${{ secrets[format('SLACK_TOKEN_{0}', matrix.client.id)] }}
           EMAIL_FROM: ${{ vars.EMAIL_FROM }}
           SENDGRID_API_KEY: ${{ secrets.SENDGRID_API_KEY }}
-        run: uc-bq run-all --merchant=${{ matrix.client.id }} --deliver --analysis-model=claude-haiku-4-5-20251001
+        run: uc-bq run-all --merchant=${{ matrix.client.id }} --deliver --analysis-model=claude-haiku-5-5
 ```
 
 **With OpenAI (override via flag):**

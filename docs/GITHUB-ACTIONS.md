@@ -213,7 +213,7 @@ If you want the executive analysis regenerated with fresh data each week, add th
           SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
           EMAIL_FROM: ${{ vars.EMAIL_FROM }}
           SENDGRID_API_KEY: ${{ secrets.SENDGRID_API_KEY }}
-        run: uc-bq run-all --deliver --analysis-model=claude-haiku-4-5-20251001
+        run: uc-bq run-all --deliver --analysis-model=claude-haiku-5-5
 ```
 
 **With OpenAI:**
@@ -302,7 +302,7 @@ jobs:
           SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
           EMAIL_FROM: ${{ vars.EMAIL_FROM }}
           SENDGRID_API_KEY: ${{ secrets.SENDGRID_API_KEY }}
-        run: uc-bq run-all --deliver --analysis-model=claude-sonnet-4-5-20250929
+        run: uc-bq run-all --deliver --analysis-model=claude-sonnet-5-5
 
       - uses: actions/upload-artifact@v4
         with:

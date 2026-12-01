@@ -435,14 +435,14 @@ PDF: reports/DEMO/top-products-by-revenue/report.pdf
 Done.
 ```
 
-It used the `analysis_prompt.md` template I created earlier — that's the system prompt tailored to this specific report. The API generates fresh analysis based on the latest data and chart. The default model is `claude-sonnet-4-5-20250929`, but you can change it:
+It used the `analysis_prompt.md` template I created earlier — that's the system prompt tailored to this specific report. The API generates fresh analysis based on the latest data and chart. The default model is `claude-sonnet-5-5`, but you can change it:
 
 ```bash
 # Use Haiku for cheaper analysis (~$0.002 per report instead of ~$0.03)
-uc-bq run top-products-by-revenue --analysis-api-key=$ANTHROPIC_API_KEY --analysis-model=claude-haiku-4-5-20251001
+uc-bq run top-products-by-revenue --analysis-api-key=$ANTHROPIC_API_KEY --analysis-model=claude-haiku-5-5
 
 # Use Opus for deeper analysis
-uc-bq run top-products-by-revenue --analysis-api-key=$ANTHROPIC_API_KEY --analysis-model=claude-opus-4-5-20250918
+uc-bq run top-products-by-revenue --analysis-api-key=$ANTHROPIC_API_KEY --analysis-model=claude-opus-5-5
 ```
 
 You can also set the key as an environment variable so you don't have to pass it every time:

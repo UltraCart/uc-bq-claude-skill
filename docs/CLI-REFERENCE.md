@@ -233,7 +233,7 @@ Replay a saved report with fresh data.
 |--------|-------------|
 | `--no-analysis` | Skip analysis generation |
 | `--analysis-api-key <key>` | API key for headless analysis generation |
-| `--analysis-model <model>` | Model for analysis (default: `claude-sonnet-4-5-20250929`) |
+| `--analysis-model <model>` | Model for analysis (default: config `llm.analysis_model`, else the provider default — `claude-sonnet-5-5` for anthropic) |
 | `--deliver` | Deliver report via Slack/email as configured in manifest |
 | `--no-deliver` | Skip delivery even if configured |
 | `--skip-alarms` | Skip alarm evaluation |
@@ -259,7 +259,7 @@ uc-bq run revenue-by-category --deliver --no-analysis
 uc-bq run revenue-by-category --landscape
 
 # Headless analysis with specific model
-uc-bq run revenue-by-category --analysis-api-key=$ANTHROPIC_API_KEY --analysis-model=claude-haiku-4-5-20251001
+uc-bq run revenue-by-category --analysis-api-key=$ANTHROPIC_API_KEY --analysis-model=claude-haiku-5-5
 
 # Use a different LLM provider for analysis
 uc-bq run revenue-by-category --llm-provider=openai --analysis-api-key=$OPENAI_API_KEY
@@ -275,7 +275,7 @@ Replay all saved reports for the current merchant.
 |--------|-------------|
 | `--no-analysis` | Skip analysis generation |
 | `--analysis-api-key <key>` | API key for headless analysis generation |
-| `--analysis-model <model>` | Model for analysis (default: `claude-sonnet-4-5-20250929`) |
+| `--analysis-model <model>` | Model for analysis (default: config `llm.analysis_model`, else the provider default — `claude-sonnet-5-5` for anthropic) |
 | `--deliver` | Deliver reports via Slack/email as configured |
 | `--no-deliver` | Skip delivery even if configured |
 | `--skip-alarms` | Skip alarm evaluation |
@@ -711,7 +711,7 @@ Run all reports in a deck and generate a combined PDF.
 | `--landscape` | Generate PDF in landscape orientation |
 | `--force` | Skip cost safety check |
 | `--analysis-api-key <key>` | API key for headless analysis generation |
-| `--analysis-model <model>` | Model for analysis (default: `claude-sonnet-4-5-20250929`) |
+| `--analysis-model <model>` | Model for analysis (default: config `llm.analysis_model`, else the provider default — `claude-sonnet-5-5` for anthropic) |
 | `--max-bytes <bytes>` | Override cost limit in bytes (default: 10 GB) |
 | `--skip-alarms` | Skip alarm evaluation |
 

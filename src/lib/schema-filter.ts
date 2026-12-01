@@ -34,7 +34,7 @@ export async function filterSchemaWithLLM(
 
   const text = await provider.complete(messages, {
     model,
-    maxTokens: 8192,
+    maxTokens: 16000,
     temperature: 0,
   });
 
