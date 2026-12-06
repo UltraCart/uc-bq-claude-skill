@@ -1,4 +1,5 @@
 import { BigQuery } from '@google-cloud/bigquery';
+import { createBigQuery } from './bq-client';
 import * as fs from 'fs';
 import * as path from 'path';
 import { ResolvedMerchantConfig } from './config';
@@ -34,7 +35,7 @@ export interface QueryResult {
 }
 
 function getBigQueryClient(config: ResolvedMerchantConfig): BigQuery {
-  return new BigQuery({ projectId: config.project_id });
+  return createBigQuery(config.project_id);
 }
 
 export function getProject(config: ResolvedMerchantConfig): string {
@@ -332,7 +333,7 @@ export async function getExternalTableSchema(
   }
 
   // Fetch live from BigQuery
-  const bq = new BigQuery({ projectId });
+  const bq = createBigQuery(projectId);
   const [metadata] = await bq.dataset(datasetId).table(tableName).getMetadata();
   const fields = metadata.schema.fields;
 
