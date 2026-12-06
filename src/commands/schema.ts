@@ -1,5 +1,5 @@
 import { Command } from 'commander';
-import { BigQuery } from '@google-cloud/bigquery';
+import { createBigQuery } from '../lib/bq-client';
 import { loadConfig, resolveMerchant, resolveLlmConfig } from '../lib/config';
 import { createProvider } from '../lib/llm';
 import { getDefaultModels } from '../lib/llm/models';
@@ -185,7 +185,7 @@ export const schemaCommand = new Command('schema')
   });
 
 async function browseProject(options: { project: string; dataset?: string; tables?: string; list?: boolean; filter?: string; format?: string }) {
-  const bq = new BigQuery({ projectId: options.project });
+  const bq = createBigQuery(options.project);
 
   // If no dataset specified, list all datasets in the project
   if (!options.dataset && !options.tables) {

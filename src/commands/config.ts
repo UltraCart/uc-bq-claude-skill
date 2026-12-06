@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { Command } from 'commander';
-import { BigQuery } from '@google-cloud/bigquery';
+import { createBigQuery } from '../lib/bq-client';
 import { readRawConfig, writeConfig } from '../lib/config-writer';
 import { loadConfig, resolveMerchant } from '../lib/config';
 import { loadManifest, saveManifest } from '../lib/manifest';
@@ -147,7 +147,7 @@ configCommand
     let tables: string[] = [];
     if (options.discover) {
       console.log(`  Discovering tables in ${project.project_id}.${dataset}...`);
-      const bq = new BigQuery({ projectId: project.project_id });
+      const bq = createBigQuery(project.project_id);
       const [bqTables] = await bq.dataset(dataset).getTables();
       tables = bqTables.map(t => t.id!).filter(Boolean);
       console.log(`  Found ${tables.length} tables`);

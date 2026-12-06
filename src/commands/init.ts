@@ -2,7 +2,7 @@ import { Command } from 'commander';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as readline from 'readline';
-import { BigQuery } from '@google-cloud/bigquery';
+import { createBigQuery } from '../lib/bq-client';
 import { UcBqConfig, ExternalProject, validateConfig, resolveMerchant } from '../lib/config';
 import { getTables } from '../lib/bigquery';
 
@@ -171,7 +171,7 @@ export const initCommand = new Command('init')
 
           // List available datasets
           console.log(`  Listing datasets in ${extProjectId}...`);
-          const extBq = new BigQuery({ projectId: extProjectId });
+          const extBq = createBigQuery(extProjectId);
           let availableDatasets: string[] = [];
           try {
             const [datasets] = await extBq.getDatasets();
