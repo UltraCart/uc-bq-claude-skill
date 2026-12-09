@@ -4,6 +4,7 @@ import {
   resolveRelativeDate,
   isRelativeDateExpression,
   resolveParameters,
+  parseParamsJson,
   ReportParameter,
 } from '../../src/lib/params';
 import { withFrozenTime } from '../helpers/clock';
@@ -323,5 +324,35 @@ describe('resolveParameters', () => {
     const result = await withFrozenTime(MIDDAY, () => resolveParameters([numeric], {}, {}));
     assert.equal(result.limit, '100');
     assert.equal(typeof result.limit, 'string');
+  });
+});
+
+describe('parseParamsJson (query and dry-run --params)', () => {
+  it('turns booleans and numbers into text instead of crashing', () => {
+    // Regression: every value went through resolveRelativeDate, which called
+    // .match on it, so {"include_test_orders":false} failed with
+    // "expr.match is not a function".
+    assert.deepEqual(parseParamsJson('{"include_test_orders":false,"days":30,"on":true}'), {
+      include_test_orders: 'false',
+      days: '30',
+      on: 'true',
+    });
+  });
+
+  it('resolves relative dates in text values only', () => {
+    withFrozenTime(MIDDAY, () => {
+      assert.deepEqual(parseParamsJson('{"start_date":"today","label":"All"}'), { start_date: '2026-08-09', label: 'All' });
+    });
+  });
+
+  it('is empty without --params', () => {
+    assert.deepEqual(parseParamsJson(undefined), {});
+  });
+
+  it('refuses JSON that is not an object, and nested values, with a clear message', () => {
+    assert.throws(() => parseParamsJson('[1,2]'), /must be a JSON object/);
+    assert.throws(() => parseParamsJson('{not json'), /must be a JSON object/);
+    assert.throws(() => parseParamsJson('{"a":{"b":1}}'), /"a" must be a string, number or boolean/);
+    assert.throws(() => parseParamsJson('{"a":null}'), /"a" must be a string, number or boolean/);
   });
 });

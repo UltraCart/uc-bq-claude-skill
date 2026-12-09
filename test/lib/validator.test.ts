@@ -1,5 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import * as fs from 'fs';
+import * as path from 'path';
+import * as yaml from 'js-yaml';
 import { validateConfig, validateManifest } from '../../src/lib/validator';
 
 /**
@@ -251,5 +254,44 @@ describe('validateManifest', () => {
 
   it('rejects an unknown top-level key', () => {
     assert.equal(validateManifest({ ...minimalManifest(), bogus: 1 }).valid, false);
+  });
+
+  it('names the unexpected property', () => {
+    // Ajv's own message, "must NOT have additional properties", left out the
+    // one thing needed to fix the file.
+    const result = validateManifest({ ...minimalManifest(), bogus: 1 });
+    assert.deepEqual(result.errors, ['/: unexpected property "bogus"']);
+    const nested = validateManifest({ ...minimalManifest(), config: { ...(minimalManifest().config as object), tables: [] } });
+    assert.deepEqual(nested.errors, ['/config: unexpected property "tables"']);
+  });
+
+  it('lists the allowed values for an enum', () => {
+    const result = validateManifest({ ...minimalManifest(), chart: { ...(minimalManifest().chart as object), type: 'pies' } });
+    assert.equal(result.valid, false);
+    assert.match(result.errors[0], /^\/chart\/type: must be one of "bar", "line"/);
+  });
+
+  it('accepts the top-level merchant_id, config.external_tables_used and analysis.chart_first', () => {
+    const result = validateManifest({
+      ...minimalManifest(),
+      merchant_id: 'DEMO',
+      config: { ...(minimalManifest().config as object), external_tables_used: ['my-warehouse.ads.funnel_data'] },
+      analysis: { chart_first: true },
+    });
+    assert.equal(result.valid, true, result.errors.join('; '));
+  });
+
+  it('accepts the example manifest in skill/skill.md', () => {
+    // The skill's example is what an agent copies. It used a top-level
+    // merchant_id and config.external_tables_used, which the schema rejected,
+    // while `uc-bq run` (which never validates) accepted the same file.
+    const skill = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'skill', 'skill.md'), 'utf-8');
+    const section = skill.slice(skill.indexOf('### Manifest Structure'));
+    const block = /```yaml\r?\n([\s\S]*?)```/.exec(section);
+    assert.ok(block, 'expected a yaml block under "### Manifest Structure"');
+    // Loaded as `uc-bq validate` loads it: JSON schema, so dates stay strings.
+    const manifest = yaml.load(block[1], { schema: yaml.JSON_SCHEMA });
+    const result = validateManifest(manifest);
+    assert.equal(result.valid, true, result.errors.join('; '));
   });
 });

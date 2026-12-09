@@ -4,7 +4,7 @@ import * as path from 'path';
 import { loadConfig, resolveMerchant } from '../lib/config';
 import { executeQuery, QueryParameter } from '../lib/bigquery';
 import { substituteParams } from '../lib/template';
-import { resolveRelativeDate } from '../lib/params';
+import { parseParamsJson } from '../lib/params';
 
 export const queryCommand = new Command('query')
   .description('Execute SQL against BigQuery and return results')
@@ -39,11 +39,7 @@ export const queryCommand = new Command('query')
       }
 
       // Parse and substitute parameters, resolving any relative date expressions
-      const rawParams: Record<string, string> = options.params ? JSON.parse(options.params) : {};
-      const params: Record<string, string> = {};
-      for (const [name, value] of Object.entries(rawParams)) {
-        params[name] = resolveRelativeDate(value);
-      }
+      const params = parseParamsJson(options.params);
       sql = substituteParams(sql, params);
 
       // Build query parameters array

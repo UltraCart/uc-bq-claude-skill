@@ -43,6 +43,7 @@ export const runCommand = new Command('run')
   .option('--no-deliver', 'Skip delivery even if configured')
   .option('--skip-alarms', 'Skip alarm evaluation')
   .option('--landscape', 'Generate PDF in landscape orientation')
+  .option('--chart-first', 'Put the chart alone on the PDF\'s first page')
   .option('--force', 'Skip cost safety check')
   .option('--max-bytes <bytes>', 'Max bytes processed before aborting (default: 10 GB)')
   .allowUnknownOption(true)
@@ -282,6 +283,7 @@ export const runCommand = new Command('run')
             outputPath: pdfPath,
             chartPngPath: fs.existsSync(chartPng) ? chartPng : undefined,
             landscape: useLandscape,
+            chartFirst: options.chartFirst ?? analysisConfig.chart_first ?? false,
           });
           console.log(`  PDF: ${path.relative(process.cwd(), pdfPath)}`);
         } catch (err: any) {

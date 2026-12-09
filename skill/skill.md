@@ -186,8 +186,8 @@ Validate configuration or report manifests against JSON Schema.
 ```bash
 uc-bq validate --config
 uc-bq validate --manifest=./reports/DEMO/revenue-by-category/report.yaml
-uc-bq validate --manifest=./reports/DEMO/revenue-by-category/report.yaml --verbose
 ```
+Each error names where it is and what's wrong, e.g. `/config: unexpected property "tables"` or `/chart/type: must be one of "bar", "line", …`.
 
 ### `uc-bq render`
 Render ECharts JS + data to PNG or PDF via headless browser (Puppeteer).
@@ -223,6 +223,9 @@ uc-bq run revenue-by-category --no-analysis
 # Generate PDF in landscape orientation (useful for wide charts like time series, geo maps)
 uc-bq run revenue-by-category --landscape
 
+# Put the chart alone on the PDF's first page, the analysis after it
+uc-bq run revenue-by-category --chart-first
+
 # Run and deliver to Slack/email (as configured in the report manifest)
 uc-bq run revenue-by-category --deliver
 
@@ -232,6 +235,22 @@ uc-bq run revenue-by-category --force
 # Override cost limit for this run (bytes)
 uc-bq run revenue-by-category --max-bytes=53687091200
 ```
+
+`run` builds `report.pdf` only when the report's analysis (`report.md`) exists at the end of the run. When you write the analysis yourself after `run --no-analysis`, build the PDF with `uc-bq pdf`.
+
+### `uc-bq pdf <name>`
+Build `report.pdf` from a report's existing analysis (`report.md`, or the manifest's `analysis.output_file`) and `chart.png`, without querying or rendering again.
+```bash
+# The chart after the title, then the analysis (the default layout)
+uc-bq pdf revenue-by-category
+
+# The title and chart alone on page one, the analysis from page two
+uc-bq pdf revenue-by-category --chart-first
+
+# Landscape pages
+uc-bq pdf revenue-by-category --landscape
+```
+To keep a layout for every run, set `analysis.chart_first: true` or `analysis.landscape: true` in the manifest; the flags override it. For a page break of your own, put `<div class="page-break"></div>` on its own line in `report.md`.
 
 ### `uc-bq run-all`
 Replay all saved reports for the current (or specified) merchant. Shared parameters are applied to all; report-specific parameters use their defaults or prompt the user. A dry-run cost check runs automatically before each query execution.
@@ -1021,7 +1040,7 @@ delivery:                                  # Optional: auto-deliver on --deliver
     channels: ["C0123456789"]            # Slack channel ID(s)
   email:
     to: ["ceo@example.com"]              # Recipient list
-    subject: "Weekly: Revenue Report"    # Optional (defaults to report name)
+    subject: "Weekly: Revenue Report"    # Required
     provider: "sendgrid"                 # sendgrid | postmark | mailgun | resend | ses
 
 config:
@@ -1048,9 +1067,12 @@ analysis:
   prompt_file: "analysis_prompt.md"
   output_file: "report.md"
   landscape: false               # Set true for landscape PDF (wide charts, geo maps)
+  chart_first: false             # Set true to put the chart alone on the PDF's first page
 ```
 
-The `analysis.landscape` field persists the orientation preference per-report. Priority at runtime: CLI `--landscape` flag > manifest `analysis.landscape` > portrait default.
+The `analysis.landscape` field persists the orientation preference per-report. Priority at runtime: CLI `--landscape` flag > manifest `analysis.landscape` > portrait default. `analysis.chart_first` works the same way with `--chart-first`.
+
+`uc-bq validate` checks a manifest against this structure; every field above is accepted, and any other field is reported by name.
 
 ### Parameter Types
 
@@ -1064,6 +1086,8 @@ The `analysis.landscape` field persists the orientation preference per-report. P
 - `number` -- numeric value (supports min/max validation)
 - `boolean` -- true/false
 - `enum` -- one of a fixed set of `options`
+
+Every value reaches the SQL as text: a `STRING` query parameter (`@name`) and the text of a `{{name}}` placeholder. A `number` is `"30"` and a `boolean` is `"true"` or `"false"`, so compare it as text (`@include_test_orders = 'true'`) or cast it (`CAST(@days AS INT64)`). In `--params` JSON, values may be strings, numbers or booleans: `--params='{"start_date":"-30d","include_test_orders":false}'`.
 
 ### Parameter Resolution Order (at replay time)
 
