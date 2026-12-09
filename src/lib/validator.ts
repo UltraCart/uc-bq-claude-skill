@@ -50,6 +50,16 @@ function formatErrors(ajv: Ajv): string[] {
   if (!ajv.errors) return [];
   return ajv.errors.map((e) => {
     const path = e.instancePath || '/';
+    // Ajv's own message ("must NOT have additional properties") leaves out
+    // which property, the one thing needed to fix the file.
+    if (e.keyword === 'additionalProperties') {
+      const property = (e.params as { additionalProperty?: string }).additionalProperty;
+      return `${path}: unexpected property "${property}"`;
+    }
+    if (e.keyword === 'enum') {
+      const allowed = (e.params as { allowedValues?: unknown[] }).allowedValues ?? [];
+      return `${path}: must be one of ${allowed.map((v) => JSON.stringify(v)).join(', ')}`;
+    }
     return `${path}: ${e.message}`;
   });
 }

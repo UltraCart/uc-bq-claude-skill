@@ -69,7 +69,7 @@ describe('CLI smoke tests', () => {
   it('prints help for each subcommand without executing it', () => {
     // Catches a module that throws at import time — the failure mode a bumped
     // dependency is most likely to introduce.
-    for (const command of ['init', 'schema', 'query', 'dry-run', 'validate', 'render', 'run', 'run-all', 'list', 'history']) {
+    for (const command of ['init', 'schema', 'query', 'dry-run', 'validate', 'render', 'run', 'pdf', 'run-all', 'list', 'history']) {
       const { status, stdout, stderr } = runCli([command, '--help']);
       assert.equal(status, 0, `${command} --help exited ${status}: ${stderr}`);
       assert.ok(stdout.length > 0, `${command} --help produced no output`);
@@ -137,6 +137,47 @@ describe('CLI smoke tests', () => {
 
       const { status, stdout, stderr } = runCli(['validate', '--manifest', manifestPath]);
       assert.equal(status, 0, `expected success, got: ${stderr || stdout}`);
+    });
+  });
+
+  it('pdf explains when the report has no analysis to build from', () => {
+    withTempDir((dir) => {
+      writeFile(dir, '.ultracart-bq.json', JSON.stringify({
+        default_merchant: 'demo',
+        default_output_dir: './reports',
+        merchants: { demo: { taxonomy_level: 'standard', dataset: 'ultracart_dw' } },
+      }));
+      writeFile(dir, 'reports/demo/payment-mix/report.yaml', 'name: payment-mix\n');
+
+      const { status, stderr } = runCli(['pdf', 'payment-mix'], { cwd: dir });
+      assert.notEqual(status, 0);
+      assert.match(stderr, /No analysis to build from: .*report\.md doesn't exist/);
+    });
+  });
+
+  it('validate names an unexpected manifest property', () => {
+    withTempDir((dir) => {
+      const manifestPath = writeFile(dir, 'report.yaml', [
+        'name: daily-revenue',
+        'description: Revenue by day',
+        'created: "2026-01-01"',
+        'last_run: "2026-01-01"',
+        'prompt: Show revenue by day',
+        'config:',
+        '  merchant_id: demo',
+        '  project_id: ultracart-dw-demo',
+        '  taxonomy_level: standard',
+        '  dataset: ultracart_dw',
+        '  tables_used: [orders]',
+        '  tables: [orders]',
+        'sql_file: query.sql',
+        'chart: {type: line, echarts_file: chart.js, output_format: png, width: 1200, height: 600}',
+        '',
+      ].join('\n'));
+
+      const { status, stdout } = runCli(['validate', '--manifest', manifestPath]);
+      assert.notEqual(status, 0);
+      assert.match(stdout, /\/config: unexpected property "tables"/);
     });
   });
 

@@ -152,6 +152,36 @@ export function isRelativeDateExpression(expr: string): boolean {
   return false;
 }
 
+/**
+ * The --params JSON of `query` and `dry-run` as text values, relative dates
+ * resolved. JSON booleans and numbers become their text ("false", "30"): every
+ * value reaches BigQuery as a STRING parameter and {{name}} substitution, so
+ * that is what the SQL sees either way. Only text can be a relative date.
+ */
+export function parseParamsJson(json: string | undefined): Record<string, string> {
+  if (!json) return {};
+  let raw: unknown;
+  try {
+    raw = JSON.parse(json);
+  } catch (err: any) {
+    throw new Error(`--params must be a JSON object, e.g. '{"start_date":"-30d"}': ${err.message}`);
+  }
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
+    throw new Error(`--params must be a JSON object, e.g. '{"start_date":"-30d"}'`);
+  }
+  const params: Record<string, string> = {};
+  for (const [name, value] of Object.entries(raw as Record<string, unknown>)) {
+    if (typeof value === 'string') {
+      params[name] = resolveRelativeDate(value);
+    } else if (typeof value === 'boolean' || typeof value === 'number') {
+      params[name] = String(value);
+    } else {
+      throw new Error(`--params value for "${name}" must be a string, number or boolean`);
+    }
+  }
+  return params;
+}
+
 export async function promptForParameter(param: ReportParameter): Promise<string> {
   const rl = readline.createInterface({
     input: process.stdin,

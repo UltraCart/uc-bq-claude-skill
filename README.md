@@ -422,6 +422,18 @@ uc-bq run revenue-by-category --force
 
 # Override the cost limit for this run (bytes)
 uc-bq run revenue-by-category --max-bytes=53687091200
+
+# Put the chart alone on the PDF's first page
+uc-bq run revenue-by-category --chart-first
+```
+
+### `uc-bq pdf`
+
+Build `report.pdf` from a report's existing analysis (`report.md`) and chart, without querying again: for an analysis written after `run --no-analysis`, or to lay the PDF out again.
+
+```bash
+uc-bq pdf revenue-by-category
+uc-bq pdf revenue-by-category --chart-first --landscape
 ```
 
 ### `uc-bq run-all`

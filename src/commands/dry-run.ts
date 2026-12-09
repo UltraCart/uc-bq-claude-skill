@@ -3,7 +3,7 @@ import * as fs from 'fs';
 import { loadConfig, resolveMerchant } from '../lib/config';
 import { executeQuery, QueryParameter } from '../lib/bigquery';
 import { substituteParams } from '../lib/template';
-import { resolveRelativeDate } from '../lib/params';
+import { parseParamsJson } from '../lib/params';
 
 export const dryRunCommand = new Command('dry-run')
   .description('Estimate query cost without executing')
@@ -34,11 +34,7 @@ export const dryRunCommand = new Command('dry-run')
       }
 
       // Parse and substitute parameters, resolving any relative date expressions
-      const rawParams: Record<string, string> = options.params ? JSON.parse(options.params) : {};
-      const params: Record<string, string> = {};
-      for (const [name, value] of Object.entries(rawParams)) {
-        params[name] = resolveRelativeDate(value);
-      }
+      const params = parseParamsJson(options.params);
       sql = substituteParams(sql, params);
 
       // Build query parameters array

@@ -31,6 +31,8 @@ export interface ReportManifest {
   description: string;
   created: string;
   last_run: string;
+  /** The merchant the report belongs to; informational (config.merchant_id is what runs use). */
+  merchant_id?: string;
   prompt: string;
   refinements?: string[];
   parameters?: Array<{
@@ -56,6 +58,8 @@ export interface ReportManifest {
     taxonomy_level: 'standard' | 'low' | 'medium' | 'high';
     dataset: string;
     tables_used: string[];
+    /** Fully qualified tables in other projects the query reads (project.dataset.table). */
+    external_tables_used?: string[];
   };
   sql_file: string;
   chart: {
@@ -70,6 +74,7 @@ export interface ReportManifest {
     prompt_file?: string;
     output_file?: string;
     landscape?: boolean;
+    chart_first?: boolean;
   };
   alarms?: AlarmDefinition[];
   delivery?: DeliveryConfig;

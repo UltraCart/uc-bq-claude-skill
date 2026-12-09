@@ -28,6 +28,10 @@
       "format": "date",
       "description": "ISO 8601 date when the report was last executed"
     },
+    "merchant_id": {
+      "type": "string",
+      "description": "The merchant the report belongs to (informational; config.merchant_id is what runs use)"
+    },
     "prompt": {
       "type": "string",
       "description": "The original natural language question that created this report"
@@ -79,6 +83,11 @@
           "type": "array",
           "items": { "type": "string" },
           "minItems": 1
+        },
+        "external_tables_used": {
+          "type": "array",
+          "description": "Fully qualified tables in other projects the query reads (project.dataset.table)",
+          "items": { "type": "string" }
         }
       }
     },
@@ -147,6 +156,11 @@
         "landscape": {
           "type": "boolean",
           "description": "Render the analysis PDF in landscape orientation",
+          "default": false
+        },
+        "chart_first": {
+          "type": "boolean",
+          "description": "Put the chart alone on the PDF's first page, the analysis after it",
           "default": false
         }
       }
